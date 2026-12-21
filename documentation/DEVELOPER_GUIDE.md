@@ -60,6 +60,8 @@ Release: set `owl:versionInfo` + `owl:versionIRI` in `ontology/index.ttl`, CHANG
   Outputs are signals; a signal has one writer.
 - **Metadata per class:** `rdfs:label`@en, `rdfs:comment`@en, `dcterms:source` (standard + year).
 - **SPARQL constraints:** full IRIs, no `sh:prefixes` (modules must load on their own).
+- **No external ontology needed for validation:** no `sh:class` on terms of other ontologies (Brick,
+  OWL-Time, …) unless the instance data states the type itself; use `sh:in` lists or `sh:nodeKind`.
 - Every leaf function class gets an example, test vectors and (later) a Python block.
 
 ## 5. Publishing
@@ -77,6 +79,7 @@ release behaviour, time, implementations, composites) and §5 (Python design).
 
 | Date | Change |
 |---|---|
+| 2026-12-21 | Fix (first CI run failed): `TimeSlot` `onDay` checked with `sh:in` (7 OWL-Time days) instead of `sh:class time:DayOfWeek`, which needed OWL-Time loaded. New convention: validation needs no external ontology. |
 | 2026-12-21 | Repo RWTH-EBC/BACF: placeholders in `publish/w3id/`, `CITATION.cff`, 404 page filled with `https://rwth-ebc.github.io/BACF/`. |
 | 2026-12-21 | `build_site.py` runs outside a git repo (latest only) and on Python without tar filters; bundle files written as UTF-8 (no N-Triples warning). |
 | 2026-12-21 | Project created from the VDI3814ont redesign: concept, ADRs 0001–0005, core / control (PID) / time (Schedule) / plc / brick modules, example, publish pipeline, Pages workflow, w3id draft. Not yet run or tested. |

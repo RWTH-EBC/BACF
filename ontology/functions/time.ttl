@@ -32,7 +32,9 @@ bacf:TimeSlot a owl:Class , sh:NodeShape ;
     rdfs:comment "Recurring slot restricted by days of the week, time of day and period of the year; an omitted restriction does not restrict the slot. Slots of one schedule must not overlap."@en ;
     sh:property
         [ sh:path bacf:slotValue ; sh:minCount 1 ; sh:maxCount 1 ; sh:node bacf:RealSource ] ,
-        [ sh:path bacf:onDay ;     sh:class time:DayOfWeek ] ,
+        # sh:in instead of sh:class time:DayOfWeek: validation must not need the OWL-Time ontology
+        [ sh:path bacf:onDay ;     sh:in ( time:Monday time:Tuesday time:Wednesday time:Thursday
+                                           time:Friday time:Saturday time:Sunday ) ] ,
         [ sh:path bacf:startTime ; sh:maxCount 1 ; sh:datatype xsd:time ] ,
         [ sh:path bacf:endTime ;   sh:maxCount 1 ; sh:datatype xsd:time ] ,
         [ sh:path bacf:validFrom ; sh:maxCount 1 ; sh:datatype xsd:gMonthDay ] ,
