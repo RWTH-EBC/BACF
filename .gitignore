@@ -1,0 +1,16 @@
+# generated
+build/
+_site/
+
+# agent sandbox environment (tools/sandbox_env.sh)
+.sandbox/
+
+# python
+__pycache__/
+*.egg-info/
+.pytest_cache/
+dist/
+
+# IDE
+.idea/
+.vscode/

@@ -1,0 +1,36 @@
+@prefix bacf: <https://w3id.org/bacf#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ref: <https://brickschema.org/schema/Brick/ref#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Optional extension: binding of signals to variables of generated IEC 61131-3 code.
+#   ex:T_room ref:hasExternalReference [ a bacf:PLCReference ; bacf:plcVariable "R01_TRoom" ; bacf:plcAddress "%IW4" ] .
+# Signals without a PLC reference get a variable named after the local name of their IRI.
+
+<https://w3id.org/bacf/extensions/plc> a owl:Ontology ;
+    rdfs:label "BACF PLC binding"@en ;
+    owl:imports <https://w3id.org/bacf/core> .
+
+bacf:PLCReference a owl:Class , sh:NodeShape ;
+    rdfs:subClassOf ref:ExternalReference ;
+    rdfs:label "PLC reference"@en ;
+    rdfs:comment "Variable of a signal in the generated IEC 61131-3 program, optionally at a direct address."@en ;
+    sh:property [
+        sh:path bacf:plcVariable ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ;
+        sh:pattern "^[A-Za-z_][A-Za-z0-9_]*$" ;
+        sh:message "A PLC reference has exactly one plcVariable, an IEC 61131-3 identifier." ;
+    ] , [
+        sh:path bacf:plcAddress ; sh:maxCount 1 ; sh:datatype xsd:string ;
+        sh:pattern "^%[IQM][XBWDL]?[0-9]+(\\.[0-9]+)*$" ;
+        sh:message "plcAddress must be a single direct address such as \"%IW4\" or \"%QX0.1\"." ;
+    ] .
+
+bacf:plcVariable a owl:DatatypeProperty ; rdfs:label "plcVariable"@en ;
+    rdfs:domain bacf:PLCReference ; rdfs:range xsd:string ;
+    rdfs:comment "Name of the global variable (IEC 61131-3 identifier)."@en .
+
+bacf:plcAddress a owl:DatatypeProperty ; rdfs:label "plcAddress"@en ;
+    rdfs:domain bacf:PLCReference ; rdfs:range xsd:string ;
+    rdfs:comment "Direct address (AT clause), e.g. \"%IW4\" or \"%QX0.1\"."@en .

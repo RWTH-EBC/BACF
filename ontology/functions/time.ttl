@@ -1,0 +1,63 @@
+@prefix bacf: <https://w3id.org/bacf#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Time functions. To port from VDI3814ont: Schedule leadTime / lagTime and the slot overlap
+# constraint (SPARQL; use full IRIs instead of sh:prefixes so modules stay loadable alone),
+# OnDelay, OffDelay, TimePulse.
+
+<https://w3id.org/bacf/functions/time> a owl:Ontology ;
+    rdfs:label "BACF time functions"@en ;
+    owl:imports <https://w3id.org/bacf/core> .
+
+# -----------------------------------------------------------------
+#    Schedule
+# -----------------------------------------------------------------
+# Writes defaultValue, except during a time slot, where it writes the slot's slotValue.
+# Time slots are part of the configuration, not functions.
+
+bacf:defaultValue a rdf:Property ; rdfs:subPropertyOf bacf:parameter ;
+    rdfs:label "defaultValue"@en ; rdfs:comment "Value outside all time slots."@en .
+
+bacf:hasTimeSlot a owl:ObjectProperty ;
+    rdfs:label "hasTimeSlot"@en ; rdfs:domain bacf:Schedule ; rdfs:range bacf:TimeSlot .
+
+bacf:TimeSlot a owl:Class , sh:NodeShape ;
+    rdfs:label "Time slot"@en ;
+    rdfs:comment "Recurring slot restricted by days of the week, time of day and period of the year; an omitted restriction does not restrict the slot. Slots of one schedule must not overlap."@en ;
+    sh:property
+        [ sh:path bacf:slotValue ; sh:minCount 1 ; sh:maxCount 1 ; sh:node bacf:RealSource ] ,
+        [ sh:path bacf:onDay ;     sh:class time:DayOfWeek ] ,
+        [ sh:path bacf:startTime ; sh:maxCount 1 ; sh:datatype xsd:time ] ,
+        [ sh:path bacf:endTime ;   sh:maxCount 1 ; sh:datatype xsd:time ] ,
+        [ sh:path bacf:validFrom ; sh:maxCount 1 ; sh:datatype xsd:gMonthDay ] ,
+        [ sh:path bacf:validTo ;   sh:maxCount 1 ; sh:datatype xsd:gMonthDay ] .
+
+bacf:slotValue a rdf:Property ; rdfs:label "slotValue"@en ; rdfs:domain bacf:TimeSlot ;
+    rdfs:comment "Value during the slot (literal in the unit of the output, quantity value or signal)."@en .
+bacf:onDay a owl:ObjectProperty ; rdfs:label "onDay"@en ; rdfs:range time:DayOfWeek ;
+    rdfs:comment "Day of the week (time:Monday … time:Sunday); omitted: every day."@en .
+bacf:startTime a owl:DatatypeProperty ; rdfs:label "startTime"@en ; rdfs:range xsd:time ;
+    rdfs:comment "Start (inclusive); omitted: 00:00:00."@en .
+bacf:endTime a owl:DatatypeProperty ; rdfs:label "endTime"@en ; rdfs:range xsd:time ;
+    rdfs:comment "End (exclusive); omitted: end of day. A slot does not span midnight."@en .
+bacf:validFrom a owl:DatatypeProperty ; rdfs:label "validFrom"@en ; rdfs:range xsd:gMonthDay ;
+    rdfs:comment "First day of the period (inclusive); validFrom > validTo spans the turn of the year."@en .
+bacf:validTo a owl:DatatypeProperty ; rdfs:label "validTo"@en ; rdfs:range xsd:gMonthDay ;
+    rdfs:comment "Last day of the period (inclusive)."@en .
+
+bacf:Schedule a owl:Class , sh:NodeShape ;
+    rdfs:subClassOf bacf:Function ;
+    rdfs:label "Schedule"@en ;
+    rdfs:comment "Time program: writes bacf:defaultValue, or the slotValue of the time slot that contains the current time."@en ;
+    dcterms:source "VDI 3814 Part 3.1 (2019)" ;
+    sh:property
+        [ sh:path bacf:defaultValue ; sh:minCount 1 ; sh:maxCount 1 ; sh:node bacf:RealSource ] ,
+        [ sh:path bacf:hasTimeSlot ;  sh:class bacf:TimeSlot ] ,
+        [ sh:path bacf:release ;      sh:maxCount 1 ; sh:node bacf:BooleanSource ; sh:defaultValue true ] ,
+        [ sh:path bacf:output ;       sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] .

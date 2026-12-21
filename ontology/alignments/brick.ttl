@@ -1,0 +1,14 @@
+@prefix bacf: <https://w3id.org/bacf#> .
+@prefix brick: <https://brickschema.org/schema/Brick#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Alignment with Brick. Optional: BACF validation does not need the Brick ontology, because any IRI
+# used as an input or output value counts as a signal (docs/decisions/0001-signal-nodes.md).
+# Planned: s223.ttl (bacf:Function vs s223:Function), vdi3814.ttl (VDI 3814 function list), cdl.ttl.
+
+<https://w3id.org/bacf/alignments/brick> a owl:Ontology ;
+    rdfs:label "BACF alignment with Brick"@en ;
+    owl:imports <https://w3id.org/bacf/core> .
+
+brick:Point rdfs:subClassOf bacf:Signal .

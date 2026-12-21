@@ -1,0 +1,26 @@
+# Skeleton – the package is not implemented yet (design: docs/concept.md §5).
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "bacf"
+version = "0.1.0.dev0"
+description = "Loader, runtime and code generators for BACF (Building Automation Control Functions)"
+readme = "../README.md"
+requires-python = ">=3.10"
+license = "MIT"
+dependencies = ["rdflib>=7", "pyshifty"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+bacf = "bacf.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bacf"]
+
+# Ship the ontology inside the wheel so bacf.ONTOLOGY works offline (single source: ../ontology).
+[tool.hatch.build.targets.wheel.force-include]
+"../ontology" = "bacf/ontology"

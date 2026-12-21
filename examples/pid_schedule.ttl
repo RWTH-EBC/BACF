@@ -1,0 +1,41 @@
+@prefix bacf: <https://w3id.org/bacf#> .
+@prefix brick: <https://brickschema.org/schema/Brick#> .
+@prefix ex: <urn:ex#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# A schedule feeds the setpoint of a PID. Shows the three kinds of input:
+# output of another function, datapoint, constant (plain or with unit).
+
+# Datapoints (Brick)
+ex:T_room    a brick:Air_Temperature_Sensor ;      brick:hasUnit unit:DEG_C .
+ex:valve_cmd a brick:Valve_Command ;               brick:hasUnit unit:PERCENT .
+ex:kp_bms    a brick:Proportional_Gain_Parameter .  # live tuning from the BMS
+ex:occupied  a brick:Occupancy_Sensor .
+
+# Upstream function; its output is an internal signal, not a datapoint
+ex:sched a bacf:Schedule ;
+    bacf:defaultValue 19.0 ;
+    bacf:hasTimeSlot [
+        a bacf:TimeSlot ;
+        bacf:onDay time:Monday , time:Tuesday , time:Wednesday , time:Thursday , time:Friday ;
+        bacf:startTime "06:00:00"^^xsd:time ;
+        bacf:endTime "22:00:00"^^xsd:time ;
+        bacf:slotValue 21.0
+    ] ;
+    bacf:output ex:sched_sp .
+
+ex:sched_sp a bacf:Signal ; qudt:hasUnit unit:DEG_C .   # type and unit optional
+
+ex:pid a bacf:PID ;
+    bacf:setpoint    ex:sched_sp ;     # output of another function
+    bacf:measurement ex:T_room ;       # datapoint
+    bacf:kp          ex:kp_bms ;       # parameter bound to a datapoint
+    bacf:ki          0.01 ;            # plain value
+    bacf:lowerLimit  [ a qudt:QuantityValue ; qudt:numericValue 0.0 ; qudt:hasUnit unit:PERCENT ] ;
+    bacf:upperLimit  100.0 ;
+    bacf:release     ex:occupied ;
+    bacf:output      ex:valve_cmd .
+    # kd, reverseActing not stated -> sh:defaultValue of the PID shape

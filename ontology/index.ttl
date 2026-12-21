@@ -1,0 +1,31 @@
+@prefix bacf: <https://w3id.org/bacf#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix vann: <http://purl.org/vocab/vann/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Main ontology header. publish/build_bundle.py merges all modules listed below into one
+# file (bacf.ttl) and replaces the owl:imports by their content.
+# Release: set owl:versionInfo and owl:versionIRI, add a CHANGELOG entry, tag v<version>.
+
+<https://w3id.org/bacf> a owl:Ontology ;
+    rdfs:label "BACF – Building Automation Control Functions"@en ;
+    dcterms:title "Building Automation Control Functions (BACF)"@en ;
+    dcterms:description """Lightweight, standard-neutral ontology of building automation control functions
+(PID, schedules, curves, logic, timers, …) with SHACL shapes. Functions read and write signals: datapoints
+(e.g. Brick points), outputs of other functions or constant values. Each function class states the
+standard it is taken from (dcterms:source), e.g. VDI 3814, ASHRAE Guideline 36 or IEC 61131-3."""@en ;
+    owl:versionInfo "0.1.0" ;
+    owl:versionIRI <https://w3id.org/bacf/0.1.0> ;
+    dcterms:creator "Max Berktold" ;
+    dcterms:publisher "RWTH Aachen University, E.ON Energy Research Center, Institute for Energy Efficient Buildings and Indoor Climate" ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dcterms:created "2026-12-21"^^xsd:date ;
+    vann:preferredNamespacePrefix "bacf" ;
+    vann:preferredNamespaceUri "https://w3id.org/bacf#" ;
+    owl:imports <https://w3id.org/bacf/core> ,
+                <https://w3id.org/bacf/functions/control> ,
+                <https://w3id.org/bacf/functions/time> ,
+                <https://w3id.org/bacf/extensions/plc> ,
+                <https://w3id.org/bacf/alignments/brick> .

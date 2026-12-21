@@ -1,0 +1,47 @@
+@prefix bacf: <https://w3id.org/bacf#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+# Control functions. To port from VDI3814ont: TrimAndRespond (ASHRAE Guideline 36).
+
+<https://w3id.org/bacf/functions/control> a owl:Ontology ;
+    rdfs:label "BACF control functions"@en ;
+    owl:imports <https://w3id.org/bacf/core> .
+
+# -----------------------------------------------------------------
+#    PID controller
+# -----------------------------------------------------------------
+
+bacf:setpoint a rdf:Property ; rdfs:subPropertyOf bacf:input ;
+    rdfs:label "setpoint"@en ; rdfs:comment "Desired value (w)."@en .
+bacf:measurement a rdf:Property ; rdfs:subPropertyOf bacf:input ;
+    rdfs:label "measurement"@en ; rdfs:comment "Measured process variable (y)."@en .
+bacf:kp a rdf:Property ; rdfs:subPropertyOf bacf:parameter ;
+    rdfs:label "kp"@en ; rdfs:comment "Proportional gain."@en .
+bacf:ki a rdf:Property ; rdfs:subPropertyOf bacf:parameter ;
+    rdfs:label "ki"@en ; rdfs:comment "Integral gain (per second)."@en .
+bacf:kd a rdf:Property ; rdfs:subPropertyOf bacf:parameter ;
+    rdfs:label "kd"@en ; rdfs:comment "Derivative gain (seconds)."@en .
+bacf:reverseActing a rdf:Property ; rdfs:subPropertyOf bacf:parameter ;
+    rdfs:label "reverseActing"@en ;
+    rdfs:comment "If true, the output increases when the measurement rises above the setpoint (e.g. a damper on rising CO2)."@en .
+
+bacf:PID a owl:Class , sh:NodeShape ;
+    rdfs:subClassOf bacf:Function ;
+    rdfs:label "PID controller"@en ;
+    rdfs:comment "Proportional-integral-derivative controller; writes the manipulated variable (u) to bacf:output, limited to [lowerLimit, upperLimit]."@en ;
+    dcterms:source "VDI 3814 Part 3.1 (2019)" ;
+    sh:property
+        [ sh:path bacf:setpoint ;      sh:minCount 1 ; sh:maxCount 1 ; sh:node bacf:RealSource ] ,
+        [ sh:path bacf:measurement ;   sh:minCount 1 ; sh:maxCount 1 ; sh:node bacf:RealSource ] ,
+        [ sh:path bacf:kp ;            sh:maxCount 1 ; sh:node bacf:RealSource ;    sh:defaultValue 1.0 ] ,
+        [ sh:path bacf:ki ;            sh:maxCount 1 ; sh:node bacf:RealSource ;    sh:defaultValue 0.0 ] ,
+        [ sh:path bacf:kd ;            sh:maxCount 1 ; sh:node bacf:RealSource ;    sh:defaultValue 0.0 ] ,
+        [ sh:path bacf:reverseActing ; sh:maxCount 1 ; sh:node bacf:BooleanSource ; sh:defaultValue false ] ,
+        [ sh:path bacf:lowerLimit ;    sh:maxCount 1 ; sh:node bacf:RealSource ] ,
+        [ sh:path bacf:upperLimit ;    sh:maxCount 1 ; sh:node bacf:RealSource ] ,
+        [ sh:path bacf:release ;       sh:maxCount 1 ; sh:node bacf:BooleanSource ; sh:defaultValue true ] ,
+        [ sh:path bacf:output ;        sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] .

@@ -1,0 +1,35 @@
+# w3id.org/bacf -> GitHub Pages. Copy of the file submitted to https://github.com/perma-id/w3id.org
+# (folder bacf/). Only submit once the Pages URLs below respond (see publish/w3id/README.md).
+# Pages: https://rwth-ebc.github.io/BACF/ (repo RWTH-EBC/BACF; keep the case of the repo name).
+#
+#   https://w3id.org/bacf                 latest (Turtle / JSON-LD / RDF/XML / N-Triples / HTML)
+#   https://w3id.org/bacf/0.1.0           a frozen version (owl:versionIRI)
+#   https://w3id.org/bacf/core            a module, e.g. functions/control, extensions/plc, alignments/brick
+
+Options +FollowSymLinks
+RewriteEngine on
+
+# ---- versions: /bacf/<x.y.z>
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^(\d+\.\d+\.\d+)/?$ https://rwth-ebc.github.io/BACF/$1/bacf.ttl [R=303,L]
+RewriteCond %{HTTP_ACCEPT} application/ld\+json
+RewriteRule ^(\d+\.\d+\.\d+)/?$ https://rwth-ebc.github.io/BACF/$1/bacf.jsonld [R=303,L]
+RewriteCond %{HTTP_ACCEPT} application/rdf\+xml
+RewriteRule ^(\d+\.\d+\.\d+)/?$ https://rwth-ebc.github.io/BACF/$1/bacf.owl [R=303,L]
+RewriteCond %{HTTP_ACCEPT} application/n-triples
+RewriteRule ^(\d+\.\d+\.\d+)/?$ https://rwth-ebc.github.io/BACF/$1/bacf.nt [R=303,L]
+RewriteRule ^(\d+\.\d+\.\d+)/?$ https://rwth-ebc.github.io/BACF/$1/ [R=303,L]
+
+# ---- modules: /bacf/core, /bacf/functions/control, ...
+RewriteRule ^(core|(functions|extensions|alignments)/[A-Za-z0-9_-]+)$ https://rwth-ebc.github.io/BACF/modules/$1.ttl [R=303,L]
+
+# ---- latest: /bacf
+RewriteCond %{HTTP_ACCEPT} text/turtle
+RewriteRule ^$ https://rwth-ebc.github.io/BACF/bacf.ttl [R=303,L]
+RewriteCond %{HTTP_ACCEPT} application/ld\+json
+RewriteRule ^$ https://rwth-ebc.github.io/BACF/bacf.jsonld [R=303,L]
+RewriteCond %{HTTP_ACCEPT} application/rdf\+xml
+RewriteRule ^$ https://rwth-ebc.github.io/BACF/bacf.owl [R=303,L]
+RewriteCond %{HTTP_ACCEPT} application/n-triples
+RewriteRule ^$ https://rwth-ebc.github.io/BACF/bacf.nt [R=303,L]
+RewriteRule ^$ https://rwth-ebc.github.io/BACF/ [R=303,L]

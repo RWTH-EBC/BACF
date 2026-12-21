@@ -1,0 +1,112 @@
+@prefix bacf: <https://w3id.org/bacf#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Core of BACF: functions, signals, the role properties and reusable value shapes.
+# Concept: docs/concept.md; decisions: docs/decisions/.
+
+<https://w3id.org/bacf/core> a owl:Ontology ;
+    rdfs:label "BACF core"@en .
+
+#################################################################
+#    Classes
+#################################################################
+
+bacf:Function a owl:Class ;
+    rdfs:label "Function"@en ;
+    rdfs:comment "A control function (function block). Its interface is the set of property shapes of its class (the class is its own sh:NodeShape): every property shape whose path is a subproperty of bacf:input or bacf:output is one port."@en .
+
+bacf:Signal a owl:Class ;
+    rdfs:label "Signal"@en ;
+    rdfs:comment "Anything that carries a value at runtime: a datapoint (e.g. a brick:Point) or an internal value written by a function. A signal is written by at most one function. Any IRI used as the value of an input or output counts as a signal; stating rdf:type bacf:Signal is optional."@en .
+
+#################################################################
+#    Role properties
+#################################################################
+# rdf:Property (not owl:Object/DatatypeProperty): the value of an input is a signal, a literal or
+# a qudt:QuantityValue (docs/decisions/0001-signal-nodes.md).
+
+bacf:input a rdf:Property ;
+    rdfs:label "input"@en ;
+    rdfs:comment "A value read by a function: a signal (datapoint or output of another function), a literal (in the unit of the related signal) or a qudt:QuantityValue (value with an explicit unit)."@en .
+
+bacf:parameter a rdf:Property ;
+    rdfs:label "parameter"@en ;
+    rdfs:subPropertyOf bacf:input ;
+    rdfs:comment "An input that is usually constant (gain, limit, delay). Like any input it can be bound to a signal, e.g. for live tuning."@en .
+
+bacf:output a rdf:Property ;
+    rdfs:label "output"@en ;
+    rdfs:comment "A signal written by a function."@en .
+
+# ------------------- Shared roles -------------------
+
+bacf:release a rdf:Property ;
+    rdfs:label "release"@en ;
+    rdfs:subPropertyOf bacf:input ;
+    rdfs:comment "Optional enable input (Boolean). While false, the function does not update its outputs."@en .
+
+bacf:lowerLimit a rdf:Property ;
+    rdfs:label "lowerLimit"@en ;
+    rdfs:subPropertyOf bacf:parameter ;
+    rdfs:comment "Lower bound of the output of a function; a plain literal is in the unit of the output."@en .
+
+bacf:upperLimit a rdf:Property ;
+    rdfs:label "upperLimit"@en ;
+    rdfs:subPropertyOf bacf:parameter ;
+    rdfs:comment "Upper bound of the output of a function; a plain literal is in the unit of the output."@en .
+
+#################################################################
+#    Reusable value shapes (where an input can come from)
+#################################################################
+
+bacf:RealSource a sh:NodeShape ;
+    rdfs:comment "A real-valued input: a signal (IRI), a numeric literal or a qudt:QuantityValue."@en ;
+    sh:or ( [ sh:nodeKind sh:IRI ]
+            [ sh:datatype xsd:double ] [ sh:datatype xsd:decimal ]
+            [ sh:datatype xsd:float ] [ sh:datatype xsd:integer ]
+            [ sh:class qudt:QuantityValue ] ) .
+
+bacf:IntegerSource a sh:NodeShape ;
+    rdfs:comment "An integer input: a signal (IRI) or an xsd:integer literal."@en ;
+    sh:or ( [ sh:nodeKind sh:IRI ] [ sh:datatype xsd:integer ] ) .
+
+bacf:BooleanSource a sh:NodeShape ;
+    rdfs:comment "A Boolean input: a signal (IRI) or an xsd:boolean literal."@en ;
+    sh:or ( [ sh:nodeKind sh:IRI ] [ sh:datatype xsd:boolean ] ) .
+
+#################################################################
+#    Core shapes
+#################################################################
+
+bacf:InputSubjectShape a sh:NodeShape ;
+    sh:targetSubjectsOf bacf:input ;
+    sh:class bacf:Function ;
+    sh:message "Subjects of bacf:input (and its subproperties) must be functions." .
+
+bacf:OutputShape a sh:NodeShape ;
+    sh:targetSubjectsOf bacf:output ;
+    sh:class bacf:Function ;
+    sh:property [
+        sh:path bacf:output ;
+        sh:nodeKind sh:IRI ;
+        sh:message "An output is a signal identified by an IRI." ;
+    ] ;
+    sh:message "Subjects of bacf:output (and its subproperties) must be functions." .
+
+bacf:SingleWriterShape a sh:NodeShape ;
+    sh:targetObjectsOf bacf:output ;
+    sh:property [
+        sh:path [ sh:inversePath bacf:output ] ;
+        sh:maxCount 1 ;
+        sh:message "The signal is written by more than one function." ;
+    ] .
+
+bacf:OutputLimitsShape a sh:NodeShape ;
+    sh:targetSubjectsOf bacf:lowerLimit , bacf:upperLimit ;
+    sh:property [ sh:path bacf:lowerLimit ; sh:maxCount 1 ; sh:node bacf:RealSource ] ,
+                [ sh:path bacf:upperLimit ; sh:maxCount 1 ; sh:node bacf:RealSource ] .
